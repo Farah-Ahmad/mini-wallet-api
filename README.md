@@ -1,18 +1,20 @@
 # Mini Wallet API
 
-A fintech-style backend project built with Java, Spring Boot, and MySQL.
+Mini Wallet API is a backend project I built to practice Java, Spring Boot, and MySQL in a fintech-style use case.
 
-The project simulates a simple wallet system where users can create wallets, deposit money, withdraw money, check balances, and view transaction history.
+The idea is simple: a user can create a wallet, deposit money, withdraw money, check the current balance, and view transaction history.
 
-This project was built to practice backend development concepts commonly used in banking and fintech systems, including REST APIs, layered architecture, Spring Data JPA, database persistence, validation, transaction management, Docker, testing, and Kafka-based event messaging.
+I started the project step by step, first with simple in-memory data, then moved to MySQL using Spring Data JPA. After that, I added validation, DTOs, error handling, tests, Docker, Swagger documentation, and a basic Kafka event flow.
+
+The goal of this project was not only to make the API work, but also to understand how a real backend application is structured.
 
 ---
 
-## Tech Stack
+## Main Technologies
 
 - Java 17
 - Spring Boot
-- Spring Web / Spring MVC
+- Spring Web
 - Spring Data JPA
 - Hibernate
 - MySQL
@@ -26,28 +28,21 @@ This project was built to practice backend development concepts commonly used in
 
 ---
 
-## Features
+## What the API Can Do
 
 - Create users
-- Create one wallet per user
 - Prevent duplicate user emails
+- Create one wallet per user
 - Deposit money into a wallet
 - Withdraw money from a wallet
-- Prevent withdrawal when balance is insufficient
+- Prevent withdrawals when the balance is not enough
 - Check wallet balance
-- View wallet transaction history
-- Store users, wallets, and transactions in MySQL
-- Use JPA entity relationships
-- Use DTOs for clean API responses
+- View transaction history
+- Store data in MySQL
+- Return clean API responses using DTOs
 - Validate request bodies
 - Return proper HTTP status codes
-- Use `@Transactional` for deposit and withdrawal operations
-- Publish transaction events to Kafka
-- Consume Kafka transaction events
-- API documentation using Swagger / OpenAPI
-- Unit tests using JUnit 5 and Mockito
-- Docker setup for local development
-- Basic CI/CD configuration
+- Publish transaction events to Kafka after deposits and withdrawals
 
 ---
 
@@ -71,48 +66,54 @@ src
 └── test
     └── java
         └── com.farah.mini_wallet_api
-            └── service
+            ├── MiniWalletApiApplicationTests.java
+            ├── UserServiceTest.java
+            └── WalletServiceTest.java
 ```
 
 ---
 
-## Architecture
+## How the Project Is Structured
 
-The project follows a layered backend architecture:
+The project follows a simple layered structure:
 
 ```text
-Client / Postman / Swagger
-        ↓
 Controller
-        ↓
+   ↓
 Service
-        ↓
+   ↓
 Repository
-        ↓
-MySQL Database
+   ↓
+Database
 ```
 
-Kafka is used to publish and consume transaction events:
+### Controller
 
-```text
-Deposit / Withdraw
-        ↓
-TransactionCreatedEvent
-        ↓
-Kafka Producer
-        ↓
-wallet-transactions topic
-        ↓
-Kafka Consumer
-```
+Handles HTTP requests and responses.
+
+### Service
+
+Contains the business logic, such as deposit, withdraw, and wallet creation.
+
+### Repository
+
+Handles database operations using Spring Data JPA.
+
+### Model
+
+Contains the JPA entities: `User`, `Wallet`, and `Transaction`.
+
+### DTO
+
+Used to return cleaner API responses instead of exposing the full entity objects directly.
 
 ---
 
-## Database Entities
+## Database Models
 
 ### User
 
-Represents an application user.
+Represents a user in the system.
 
 Fields:
 
@@ -120,7 +121,7 @@ Fields:
 - `name`
 - `email`
 
-Business rule:
+Rule:
 
 - Email must be unique.
 
@@ -128,7 +129,7 @@ Business rule:
 
 ### Wallet
 
-Represents a user's wallet.
+Represents a user wallet.
 
 Fields:
 
@@ -136,7 +137,7 @@ Fields:
 - `user`
 - `balance`
 
-Business rule:
+Rule:
 
 - Each user can have only one wallet.
 
@@ -144,7 +145,7 @@ Business rule:
 
 ### Transaction
 
-Represents a wallet transaction.
+Represents a deposit or withdrawal operation.
 
 Fields:
 
@@ -176,7 +177,7 @@ Transaction types:
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/users` | Create a new user |
+| POST | `/api/users` | Create a user |
 | GET | `/api/users` | Get all users |
 | GET | `/api/users/{id}` | Get user by ID |
 
@@ -205,13 +206,13 @@ Example response:
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/wallets/user/{userId}` | Create wallet for user |
+| POST | `/api/wallets/user/{userId}` | Create a wallet for a user |
 | GET | `/api/wallets` | Get all wallets |
 | GET | `/api/wallets/{walletId}` | Get wallet by ID |
 | GET | `/api/wallets/{walletId}/balance` | Get wallet balance |
 | POST | `/api/wallets/{walletId}/deposit` | Deposit money |
 | POST | `/api/wallets/{walletId}/withdraw` | Withdraw money |
-| GET | `/api/wallets/{walletId}/transactions` | Get wallet transaction history |
+| GET | `/api/wallets/{walletId}/transactions` | Get wallet transactions |
 
 Deposit / withdraw request:
 
@@ -236,15 +237,46 @@ Transaction response:
 
 ---
 
-## Swagger / OpenAPI
+## Error Handling
 
-After running the application, open:
+The API returns proper HTTP status codes.
+
+Examples:
+
+| Status | Meaning |
+|---|---|
+| `201 Created` | Resource created successfully |
+| `400 Bad Request` | Invalid request or validation error |
+| `404 Not Found` | User or wallet not found |
+| `409 Conflict` | Duplicate email or user already has a wallet |
+
+Example error response:
+
+```json
+{
+  "message": "User not found"
+}
+```
+
+Validation errors return a list of messages:
+
+```json
+[
+  "Amount must be greater than zero"
+]
+```
+
+---
+
+## Swagger Documentation
+
+Swagger UI is available at:
 
 ```text
 http://localhost:8080/swagger-ui.html
 ```
 
-OpenAPI JSON:
+OpenAPI JSON is available at:
 
 ```text
 http://localhost:8080/v3/api-docs
@@ -252,15 +284,15 @@ http://localhost:8080/v3/api-docs
 
 ---
 
-## Running Locally
+## Running the Project Locally
 
-### Prerequisites
+### Requirements
 
 - Java 17+
 - Maven
 - MySQL
-- Docker Desktop optional
-- Postman optional
+- Docker Desktop, optional
+- Postman, optional
 
 ---
 
@@ -272,7 +304,7 @@ Create the database:
 CREATE DATABASE mini_wallet_db;
 ```
 
-Update `application.properties` with your local MySQL credentials:
+Update `application.properties` if needed:
 
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/mini_wallet_db
@@ -280,13 +312,13 @@ spring.datasource.username=root
 spring.datasource.password=YOUR_PASSWORD
 ```
 
-Run the application:
+Run the project:
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-On Windows PowerShell:
+On Windows:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
@@ -296,7 +328,13 @@ On Windows PowerShell:
 
 ## Running with Docker Compose
 
-Start MySQL, Kafka, and the Spring Boot application:
+The project includes a Docker Compose setup for:
+
+- MySQL
+- Kafka
+- Spring Boot application
+
+Run:
 
 ```bash
 docker compose up --build
@@ -308,7 +346,7 @@ Stop containers:
 docker compose down
 ```
 
-Stop containers and remove database volume:
+Stop containers and remove database data:
 
 ```bash
 docker compose down -v
@@ -316,38 +354,38 @@ docker compose down -v
 
 ---
 
-## Running Tests
+## Tests
 
-Run all tests:
+Run tests:
 
 ```bash
 ./mvnw test
 ```
 
-On Windows PowerShell:
+On Windows:
 
 ```powershell
 .\mvnw.cmd test
 ```
 
-The project includes service-layer unit tests using JUnit 5 and Mockito.
+I added unit tests for the service layer using JUnit 5 and Mockito.
 
-Tested business logic includes:
+The tests cover:
 
 - Creating users
-- Checking duplicate emails
+- Checking if an email already exists
 - Creating wallets
 - Preventing duplicate wallets
 - Deposits
 - Withdrawals
 - Insufficient balance
-- Transaction history
+- Transaction history retrieval
 
 ---
 
 ## Kafka Event Flow
 
-After each deposit or withdrawal, the application publishes a transaction event to Kafka.
+After each deposit or withdrawal, the application publishes a transaction event.
 
 Topic:
 
@@ -355,7 +393,7 @@ Topic:
 wallet-transactions
 ```
 
-Example event message:
+Example message:
 
 ```text
 transactionId=1, walletId=1, type=DEPOSIT, amount=100, balanceAfter=100
@@ -368,7 +406,7 @@ The project includes:
 - Kafka consumer
 - Transaction event model
 
-This demonstrates the basic idea of event-driven communication, which can be used in real systems for auditing, notifications, reporting, or integration with other services.
+I added this part to understand the basic idea of event-driven communication. In a larger system, this kind of event could be used for audit logs, notifications, reporting, or communication with other services.
 
 ---
 
@@ -386,43 +424,37 @@ The pipeline runs:
 
 ---
 
-## Future Improvements
+## What I Learned
 
-Planned improvements:
+While building this project, I practiced:
 
-- Add Spring Security and authentication
-- Add role-based authorization
-- Add integration tests
-- Add Flyway or Liquibase for database migrations
-- Add logging with structured logs
-- Add monitoring with Prometheus and Grafana
-- Add better Kafka message serialization using JSON
-- Add OpenAPI request/response schema details
-- Add pagination for users, wallets, and transactions
-- Add account locking or fraud checks for financial operations
-- Add PostgreSQL support
-- Split the project into microservices
+- Building REST APIs with Spring Boot
+- Structuring a backend project using controller, service, and repository layers
+- Working with MySQL using Spring Data JPA
+- Creating JPA relationships between entities
+- Using DTOs for cleaner responses
+- Handling validation and errors
+- Using `@Transactional` for deposit and withdrawal operations
+- Writing unit tests with JUnit and Mockito
+- Running the project with Docker Compose
+- Publishing and consuming Kafka messages
+- Writing basic CI/CD configuration
 
 ---
 
-## Learning Goals
+## Future Improvements
 
-This project helped me practice:
+Things I would like to improve next:
 
-- Java backend development
-- REST API design
-- HTTP methods and status codes
-- Spring Boot controllers and services
-- Spring Data JPA repositories
-- MySQL persistence
-- JPA relationships
-- DTO-based request and response modeling
-- Validation and error handling
-- Transaction management using `@Transactional`
-- Unit testing with JUnit and Mockito
-- Docker-based local development
-- Kafka producer and consumer basics
-- CI/CD pipeline configuration
+- Add Spring Security with basic authentication
+- Add a dedicated request DTO for creating users
+- Add integration tests for the REST APIs
+- Use Flyway or Liquibase for database migrations
+- Send Kafka messages as JSON instead of plain text
+- Add pagination for users, wallets, and transactions
+- Add better logging
+- Try PostgreSQL as another database option
+- Explore how the project could be split into smaller services
 
 ---
 
