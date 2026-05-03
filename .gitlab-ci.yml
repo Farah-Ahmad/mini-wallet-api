@@ -1,0 +1,28 @@
+stages:
+  - test
+  - build
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+cache:
+  paths:
+    - .m2/repository
+
+test:
+  stage: test
+  image: eclipse-temurin:17-jdk
+  script:
+    - chmod +x mvnw
+    - ./mvnw test
+
+build:
+  stage: build
+  image: eclipse-temurin:17-jdk
+  script:
+    - chmod +x mvnw
+    - ./mvnw clean package -DskipTests
+  artifacts:
+    paths:
+      - target/*.jar
+    expire_in: 1 week
